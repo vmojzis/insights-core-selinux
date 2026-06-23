@@ -365,6 +365,10 @@ optional_policy(`
 ')
 
 optional_policy(`
+    sssd_stream_connect(insights_core_t)
+')
+
+optional_policy(`
     sysnet_domtrans_ifconfig(insights_core_t)
 ')
 
