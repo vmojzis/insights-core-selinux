@@ -11,14 +11,14 @@
 ## </param>
 #
 interface(`insights_core_domtrans',`
-    gen_require(`
-        type insights_core_t;
-    ')
-    allow $1 insights_core_t: process transition;
-    allow insights_core_t $1:fd use;
-    allow insights_core_t $1:fifo_file rw_file_perms;
-    allow insights_core_t $1:process sigchld;
-    allow insights_core_t $1:dir search_dir_perms;
+	gen_require(`
+		type insights_core_t;
+	')
+	allow $1 insights_core_t: process transition;
+	allow insights_core_t $1:fd use;
+	allow insights_core_t $1:fifo_file rw_fifo_file_perms;
+	allow insights_core_t $1:process sigchld;
+	allow insights_core_t $1:dir search_dir_perms;
 ')
 
 ########################################
@@ -32,10 +32,10 @@ interface(`insights_core_domtrans',`
 ## </param>
 #
 interface(`insights_core_write_pipes',`
-    gen_require(`
-        type insights_core_t;
-    ')
-    allow $1 insights_core_t:fifo_file write_fifo_file_perms;
+	gen_require(`
+		type insights_core_t;
+	')
+	allow $1 insights_core_t:fifo_file write_fifo_file_perms;
 ')
 
 
@@ -48,14 +48,19 @@ interface(`insights_core_write_pipes',`
 ##     Domain allowed access.
 ## </summary>
 ## </param>
+## <role>
+## NOTE: This references insights_core_var_lib_t which is not declared
+## in the .te file. The .te file declares insights_core_cache_t instead.
+## This interface may need to be updated or the type added to the .te file.
+## </role>
 #
 interface(`insights_core_read_lib_files',`
-    gen_require(`
-        type insights_core_var_lib_t;
-    ')
-    files_search_var_lib($1)
-    read_files_pattern($1, insights_core_var_lib_t, insights_core_var_lib_t)
-    allow $1 insights_core_var_lib_t:file map;
+	gen_require(`
+		type insights_core_var_lib_t;
+	')
+	files_search_var_lib($1)
+	read_files_pattern($1, insights_core_var_lib_t, insights_core_var_lib_t)
+	allow $1 insights_core_var_lib_t:file map;
 ')
 
 
@@ -68,15 +73,18 @@ interface(`insights_core_read_lib_files',`
 ##    Domain allowed access
 ##    </summary>
 ## </param>
+## <role>
+## NOTE: Fallback interface for insights_client module
+## </role>
 #
 ifndef(`insights_client_service_start',`
-    interface(`insights_client_service_start',`
-        gen_require(`
-            type insights_client_unit_file_t;
-        ')
+	interface(`insights_client_service_start',`
+		gen_require(`
+			type insights_client_unit_file_t;
+		')
 
-        allow $1 insights_client_unit_file_t:service { status start };
-    ')
+		allow $1 insights_client_unit_file_t:service { status start };
+	')
 ')
 
 ########################################
@@ -88,15 +96,18 @@ ifndef(`insights_client_service_start',`
 ##    Domain allowed access
 ##    </summary>
 ## </param>
+## <role>
+## NOTE: Fallback interface for insights_client module
+## </role>
 #
 ifndef(`insights_client_service_stop',`
-    interface(`insights_client_service_stop',`
-        gen_require(`
-            type insights_client_unit_file_t;
-        ')
+	interface(`insights_client_service_stop',`
+		gen_require(`
+			type insights_client_unit_file_t;
+		')
 
-        allow $1 insights_client_unit_file_t:service { status stop };
-    ')
+		allow $1 insights_client_unit_file_t:service { status stop };
+	')
 ')
 
 
@@ -109,17 +120,20 @@ ifndef(`insights_client_service_stop',`
 ##     Domain allowed to transition.
 ## </summary>
 ## </param>
+## <role>
+## NOTE: Fallback interface for container module
+## </role>
 #
 ifndef(`container_runtime_domtrans',`
-    interface(`container_runtime_domtrans',`
-        gen_require(`
-            type container_runtime_t, container_runtime_exec_t;
-            type container_runtime_tmpfs_t;
-        ')
-        corecmd_search_bin($1)
-        domtrans_pattern($1, container_runtime_exec_t, container_runtime_t)
-        allow container_runtime_t $1:fifo_file setattr;
-    ')
+	interface(`container_runtime_domtrans',`
+		gen_require(`
+			type container_runtime_t, container_runtime_exec_t;
+			type container_runtime_tmpfs_t;
+		')
+		corecmd_search_bin($1)
+		domtrans_pattern($1, container_runtime_exec_t, container_runtime_t)
+		allow container_runtime_t $1:fifo_file setattr;
+	')
 ')
 
 ########################################
@@ -132,14 +146,17 @@ ifndef(`container_runtime_domtrans',`
 ##     Domain allowed access.
 ## </summary>
 ## </param>
+## <role>
+## NOTE: Fallback interface for kernel module
+## </role>
 #
 ifndef(`kernel_io_uring_use_inherited',`
-    interface(`kernel_io_uring_use_inherited',`
-        gen_require(`
-            type io_uring_t;
-        ')
-        allow $1 io_uring_t:anon_inode { getattr read write map };
-    ')
+	interface(`kernel_io_uring_use_inherited',`
+		gen_require(`
+			type io_uring_t;
+		')
+		allow $1 io_uring_t:anon_inode { getattr read write map };
+	')
 ')
 
 ########################################
@@ -151,15 +168,18 @@ ifndef(`kernel_io_uring_use_inherited',`
 ##     Domain allowed access.
 ## </summary>
 ## </param>
+## <role>
+## NOTE: Fallback interface for kernel module
+## </role>
 #
 ifndef(`kernel_io_uring_use',`
-    interface(`kernel_io_uring_use',`
-        gen_require(`
-            type io_uring_t;
-        ')
-        kernel_io_uring_use_inherited($1)
-        allow $1 io_uring_t:anon_inode create;
-    ')
+	interface(`kernel_io_uring_use',`
+		gen_require(`
+			type io_uring_t;
+		')
+		kernel_io_uring_use_inherited($1)
+		allow $1 io_uring_t:anon_inode create;
+	')
 ')
 
 ########################################
@@ -171,13 +191,16 @@ ifndef(`kernel_io_uring_use',`
 ##     Domain allowed to transition.
 ## </summary>
 ## </param>
+## <role>
+## NOTE: Fallback interface for sap module
+## </role>
 #
 ifndef(`sap_unconfined_domtrans',`
-    interface(`sap_unconfined_domtrans',`
-        gen_require(`
-            type sap_unconfined_t, sap_exec_t;
-        ')
-        corecmd_search_bin($1)
-        domtrans_pattern($1, sap_exec_t, sap_unconfined_t)
-    ')
+	interface(`sap_unconfined_domtrans',`
+		gen_require(`
+			type sap_unconfined_t, sap_exec_t;
+		')
+		corecmd_search_bin($1)
+		domtrans_pattern($1, sap_exec_t, sap_unconfined_t)
+	')
 ')
