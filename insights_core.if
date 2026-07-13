@@ -181,3 +181,22 @@ ifndef(`sap_unconfined_domtrans',`
         domtrans_pattern($1, sap_exec_t, sap_unconfined_t)
     ')
 ')
+
+########################################
+## <summary>
+##     Do not audit attempts to read unconfined service semaphores.
+## </summary>
+## <param name="domain">
+## <summary>
+##     Domain to not audit.
+## </summary>
+## </param>
+#
+ifndef(`unconfined_server_dontaudit_read_semaphores',`
+    interface(`unconfined_server_dontaudit_read_semaphores',`
+        gen_require(`
+            type unconfined_service_t;
+        ')
+        dontaudit $1 unconfined_service_t:sem unix_read;
+    ')
+')
